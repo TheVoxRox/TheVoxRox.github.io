@@ -51,7 +51,7 @@
 
     <main class="container prose" id="main-content">
         <h1>Zásady ochrany soukromí — VoxRox Mail</h1>
-        <p class="doc-meta">Verze 2026-12-19. Tato verze je předběžná: dosud neprošla právním review — viz „Otevřené body“ na konci.</p>
+        <p class="doc-meta">Verze 2026-12-29. Tato verze je předběžná: dosud neprošla právním review — viz „Otevřené body“ na konci.</p>
 
         <p>VoxRox Mail je desktopový e-mailový klient pro Windows. Aplikace běží lokálně na vašem počítači. Vaše e-maily, kontakty, přihlašovací údaje k účtům a logy zůstávají na vašem zařízení a neposílají se na žádný server VoxRox ani jiné třetí strany — kromě těch, které si sami zvolíte přidáním e-mailového účtu (váš poskytovatel e-mailu, případně Google nebo Microsoft pro OAuth přihlášení), kromě kontroly dostupných aktualizací na GitHubu a kromě vzdálených obrázků ve zprávě, jejichž načtení sami výslovně povolíte (obojí viz „Jaká data putují po síti“). Logy opustí váš počítač jen tehdy, když sami pošlete diagnostický balíček (viz „Diagnostický balíček“).</p>
 
@@ -75,11 +75,11 @@
                 <tr><td><code>session.json</code></td><td>Port a interní API klíč aktuálně běžícího backendu (přepisuje se při každém startu).</td></tr>
                 <tr><td><code>db/mail.db</code></td><td>SQLite databáze: účty, kontakty, hlavičky a těla zpráv, stav synchronizace, seznam odesílatelů s povolenými vzdálenými obrázky a historie korespondence (adresy z odeslané a přijaté pošty) pro našeptávač adres.</td></tr>
                 <tr><td><code>db/mail.db.backup-pre-v*</code></td><td>Záloha DB před každou migrací schématu (uchovává se 3 nejnovější).</td></tr>
-                <tr><td><code>attachments/</code></td><td>Lokální kopie příloh stažených ze serveru.</td></tr>
+                <tr><td><code>attachments/</code></td><td>Prázdná složka, aplikace do ní nic neukládá.</td></tr>
                 <tr><td><code>logs/mail.log</code></td><td>Aplikační log (rotuje, max 7 souborů × 10 MB, celkem cca 100 MB).</td></tr>
                 <tr><td><code>logs/audit.log</code></td><td>Bezpečnostní/auditní log (retenční doba 365 dní, max cca 500 MB).</td></tr>
                 <tr><td><code>logs/mail-frontend.log</code></td><td>Log okna aplikace, včetně chybového výstupu a ukončení její služby (soubory po nejvýš 1 MB, vedle aktuálního se uchovávají dva starší).</td></tr>
-                <tr><td><code>tmp/</code></td><td>Dočasné soubory (mažou se automaticky).</td></tr>
+                <tr><td><code>tmp/</code></td><td>Dočasné soubory: příloha po dobu, kdy se stahuje ze serveru (mažou se automaticky).</td></tr>
             </tbody>
         </table>
         <p>Mimo tento adresář aplikace zapisuje jedinou hodnotu do registru Windows, <code>HKEY_CURRENT_USER\Software\VoxRox\Mail\UpdateStartupCheck</code>: vaši odpověď na otázku, zda při spuštění kontrolovat aktualizace (bod 3 níže). Zapisuje ji instalátor a přepínač v Nastavení → O aplikaci.</p>
@@ -90,12 +90,12 @@
         <h3>Co je šifrované</h3>
         <ul>
             <li><strong>Hesla k IMAP/SMTP</strong> a <strong>OAuth tokeny</strong> (Google, Microsoft) jsou šifrované algoritmem AES-GCM s klíčem odvozeným z <code>crypto.bin</code>. Bez <code>crypto.bin</code> uloženého ve vašem profilu je nelze dešifrovat.</li>
-            <li><strong><code>crypto.bin</code> samotný</strong> je chráněn pouze oprávněními Windows souborového systému vašeho uživatelského profilu. Doporučení: nezálohujte ho do veřejných cloudových úložišť bez dodatečného šifrování.</li>
+            <li><strong><code>crypto.bin</code> samotný</strong> je zašifrovaný ochranou dat Windows (DPAPI) pro váš účet Windows na tomto počítači; jinde ho nelze přečíst. Před programem, který běží pod vaším účtem, ho to nechrání. Doporučení: i tak ho nezálohujte do veřejných cloudových úložišť bez dodatečného šifrování.</li>
         </ul>
 
         <h3>Co šifrované není</h3>
         <ul>
-            <li>Hlavičky a těla e-mailových zpráv, kontakty, předměty zpráv, odesílatelé, přílohy, log soubory a metadata synchronizace jsou v SQLite databázi a na disku v otevřené podobě. Pokud potřebujete ochranu před fyzickým přístupem k disku, použijte šifrování celého disku (BitLocker apod.).</li>
+            <li>Hlavičky a těla e-mailových zpráv, kontakty, předměty zpráv, odesílatelé, názvy příloh, log soubory a metadata synchronizace jsou v SQLite databázi a na disku v otevřené podobě, stejně jako obrázky vložené přímo do textu zprávy. Samotné přílohy aplikace neuchovává: stáhne je ze serveru, až když přílohu ukládáte, zprávu s ní přeposíláte nebo upravujete koncept, a na disku pak zůstane jen to, co si sami uložíte. Pokud potřebujete ochranu před fyzickým přístupem k disku, použijte šifrování celého disku (BitLocker apod.).</li>
         </ul>
 
         <h2>Jaká data putují po síti</h2>
@@ -148,7 +148,7 @@
                 </ul>
             </li>
             <li><strong>Kompletní odstranění dat</strong> — odinstalujte aplikaci a poté <strong>ručně smažte</strong> adresář <code>%LOCALAPPDATA%\VoxRox\Mail\</code>. Instalátor data adresář záměrně nemaže (aby šlo bezpečně přeinstalovat bez ztráty pošty). Oznámení o nové poště, která už drží Windows, vymažte v centru oznámení.</li>
-            <li><strong>Export dat</strong> — kontakty lze exportovat do vCard přes Nastavení &gt; Kontakty. Export celé databáze není ve verzi 0.x dostupný v UI; pokročilí uživatelé si mohou zkopírovat <code>db/mail.db</code> přímo a otevřít v jakémkoli SQLite prohlížeči (např. DB Browser for SQLite).</li>
+            <li><strong>Export dat</strong> — kontakty lze exportovat do vCard v Kontaktech tlačítkem <strong>Exportovat kontakty (.vcf)</strong>. Export celé databáze není ve verzi 0.x dostupný v UI; pokročilí uživatelé si mohou zkopírovat <code>db/mail.db</code> přímo a otevřít v jakémkoli SQLite prohlížeči (např. DB Browser for SQLite).</li>
             <li><strong>Přístup k logům</strong> — soubory v <code>logs/</code> jsou prostý text čitelný editorem.</li>
         </ul>
 
@@ -158,6 +158,7 @@
             <li><strong>Zálohy</strong> — VoxRox neprovozuje žádné cloudové zálohování. Chcete-li se chránit před ztrátou dat, poškozením disku nebo nechtěným smazáním, zálohujte si celý adresář <code>%LOCALAPPDATA%\VoxRox\Mail\</code> (bezpečný postup viz <a href="https://github.com/TheVoxRox/mail/blob/main/backend/OPERATIONS.md">backend/OPERATIONS.md</a>). Stažená pošta zůstává i na serveru vašeho poskytovatele, ale lokální koncepty, kontakty a nastavení tam být nemusí.</li>
             <li><strong>Zabezpečení zařízení</strong> — citlivost dat na disku řešte zámkem účtu Windows a šifrováním celého disku (BitLocker), viz „Co šifrované není“ výše.</li>
             <li><strong><code>crypto.bin</code></strong> — bez tohoto souboru nelze obnovit přihlašovací údaje. Nezálohujte ho do nešifrovaného cloudu.</li>
+            <li><strong>Obnova na jiném počítači</strong> — <code>crypto.bin</code> funguje jen pod stejným účtem Windows na stejném počítači. Zálohu obnovenou jinde nebo po nové instalaci Windows aplikace otevře, až když z ní <code>crypto.bin</code> smažete; k účtům se pak musíte přihlásit znovu. Pošta a kontakty v ní zůstanou (postup viz <a href="https://github.com/TheVoxRox/mail/blob/main/backend/OPERATIONS.md">backend/OPERATIONS.md</a>).</li>
         </ul>
         <p>Software je poskytován „tak jak je“ (AS IS), bez jakékoli záruky, v rozsahu povoleném licencí MIT (viz <a href="https://github.com/TheVoxRox/mail/blob/main/LICENSE">LICENSE</a>). VoxRox neodpovídá za ztrátu dat, výpadek e-mailové služby ani za škody vzniklé použitím aplikace.</p>
 
