@@ -75,7 +75,7 @@
                 <tr><td><code>session.json</code></td><td>Port a interní API klíč aktuálně běžícího backendu (přepisuje se při každém startu).</td></tr>
                 <tr><td><code>db/mail.db</code></td><td>SQLite databáze: účty, kontakty, hlavičky a těla zpráv, stav synchronizace, seznam odesílatelů s povolenými vzdálenými obrázky a historie korespondence (adresy z odeslané a přijaté pošty) pro našeptávač adres.</td></tr>
                 <tr><td><code>db/mail.db.backup-pre-v*</code></td><td>Záloha DB před každou migrací schématu (uchovává se 3 nejnovější).</td></tr>
-                <tr><td><code>attachments/</code></td><td>Prázdná složka, aplikace do ní nic neukládá.</td></tr>
+                <tr><td><code>attachments/</code></td><td>Prázdná složka po verzi 0.2.3 a starších, novější ji nevytvářejí. Aplikace do ní nic neukládá.</td></tr>
                 <tr><td><code>logs/mail.log</code></td><td>Aplikační log (rotuje, max 7 souborů × 10 MB, celkem cca 100 MB).</td></tr>
                 <tr><td><code>logs/audit.log</code></td><td>Bezpečnostní/auditní log (retenční doba 365 dní, max cca 500 MB).</td></tr>
                 <tr><td><code>logs/mail-frontend.log</code></td><td>Log okna aplikace, včetně chybového výstupu a ukončení její služby (soubory po nejvýš 1 MB, vedle aktuálního se uchovávají dva starší).</td></tr>
