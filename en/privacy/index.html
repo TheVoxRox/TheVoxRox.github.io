@@ -51,7 +51,7 @@
 
     <main class="container prose" id="main-content">
         <h1>Privacy Policy — VoxRox Mail</h1>
-        <p class="doc-meta">Version 2026-12-19. This version is preliminary: it has not yet been reviewed by a lawyer — see "Open items" at the bottom.</p>
+        <p class="doc-meta">Version 2026-12-29. This version is preliminary: it has not yet been reviewed by a lawyer — see "Open items" at the bottom.</p>
 
         <p>VoxRox Mail is a desktop e-mail client for Windows. The application runs locally on your computer. Your e-mails, contacts, account credentials and logs stay on your device and are never sent to any VoxRox server or other third party — except those you choose yourself by adding an e-mail account (your e-mail provider, and optionally Google or Microsoft for OAuth login), except the check for available updates on GitHub, and except remote images in a message whose loading you explicitly allow (both: see "What data leaves the device"). Logs leave your computer only if you send a diagnostic bundle yourself (see "Diagnostic bundle").</p>
 
@@ -75,11 +75,11 @@
                 <tr><td><code>session.json</code></td><td>Port and internal API key of the currently running backend (rewritten on every start).</td></tr>
                 <tr><td><code>db/mail.db</code></td><td>SQLite database: accounts, contacts, message headers and bodies, sync state, the list of senders allowed to load remote images, and correspondence history (addresses from sent and received mail) for address autocomplete.</td></tr>
                 <tr><td><code>db/mail.db.backup-pre-v*</code></td><td>DB snapshot taken before every schema migration (3 most recent kept).</td></tr>
-                <tr><td><code>attachments/</code></td><td>Local copies of attachments downloaded from the server.</td></tr>
+                <tr><td><code>attachments/</code></td><td>An empty folder; the application stores nothing in it.</td></tr>
                 <tr><td><code>logs/mail.log</code></td><td>Application log (rotates, max 7 files × 10 MB, total ~100 MB).</td></tr>
                 <tr><td><code>logs/audit.log</code></td><td>Security / audit log (retention 365 days, max ~500 MB).</td></tr>
                 <tr><td><code>logs/mail-frontend.log</code></td><td>Application window log, including what its service writes to stderr and how it exits (files of at most 1 MB, two older ones kept next to the current one).</td></tr>
-                <tr><td><code>tmp/</code></td><td>Temporary files (cleared automatically).</td></tr>
+                <tr><td><code>tmp/</code></td><td>Temporary files: an attachment while it is being downloaded from the server (cleared automatically).</td></tr>
             </tbody>
         </table>
         <p>Outside that directory the application writes a single value to the Windows registry, <code>HKEY_CURRENT_USER\Software\VoxRox\Mail\UpdateStartupCheck</code>: your answer to whether it should check for updates at startup (point 3 below). The installer writes it, and so does the setting in Settings → About.</p>
@@ -90,12 +90,12 @@
         <h3>What is encrypted</h3>
         <ul>
             <li><strong>IMAP/SMTP passwords</strong> and <strong>OAuth tokens</strong> (Google, Microsoft) are encrypted with AES-GCM using a key derived from <code>crypto.bin</code>. Without the <code>crypto.bin</code> stored in your profile they cannot be decrypted.</li>
-            <li><strong><code>crypto.bin</code> itself</strong> is protected only by Windows file system permissions on your user profile. Recommendation: do not back it up to public cloud storage without additional encryption.</li>
+            <li><strong><code>crypto.bin</code> itself</strong> is encrypted with Windows data protection (DPAPI) for your Windows account on this computer; it cannot be read anywhere else. This does not protect it from a program running under your account. Recommendation: still, do not back it up to public cloud storage without additional encryption.</li>
         </ul>
 
         <h3>What is not encrypted</h3>
         <ul>
-            <li>E-mail headers and bodies, contacts, message subjects, senders, attachments, log files and synchronization metadata sit in the SQLite database and on disk in plain form. If you need protection against physical disk access, use full-disk encryption (BitLocker etc.).</li>
+            <li>E-mail headers and bodies, contacts, message subjects, senders, names of attachments, log files and synchronization metadata sit in the SQLite database and on disk in plain form, and so do pictures embedded in the text of a message. The application does not keep the attachments themselves: it downloads them from the server only when you save one, forward a message with it or edit a draft, and only what you save yourself stays on disk. If you need protection against physical disk access, use full-disk encryption (BitLocker etc.).</li>
         </ul>
 
         <h2>What data leaves the device</h2>
@@ -148,7 +148,7 @@
                 </ul>
             </li>
             <li><strong>Complete data removal</strong> — uninstall the application and then <strong>manually delete</strong> the <code>%LOCALAPPDATA%\VoxRox\Mail\</code> directory. The installer deliberately does not delete the data directory (so reinstall does not lose your mail). Clear any new-mail notifications Windows still holds in its notification centre.</li>
-            <li><strong>Data export</strong> — contacts can be exported to vCard via Settings &gt; Contacts. Full database export is not available from the UI in the 0.x releases; advanced users may copy <code>db/mail.db</code> directly and open it in any SQLite browser (e.g. DB Browser for SQLite).</li>
+            <li><strong>Data export</strong> — contacts can be exported to vCard under Contacts with the <strong>Export contacts (.vcf)</strong> button. Full database export is not available from the UI in the 0.x releases; advanced users may copy <code>db/mail.db</code> directly and open it in any SQLite browser (e.g. DB Browser for SQLite).</li>
             <li><strong>Access to logs</strong> — files under <code>logs/</code> are plain text readable in any editor.</li>
         </ul>
 
@@ -158,6 +158,7 @@
             <li><strong>Backups</strong> — VoxRox runs no cloud backup. To protect yourself against data loss, disk failure or accidental deletion, back up the entire <code>%LOCALAPPDATA%\VoxRox\Mail\</code> directory (safe procedure in <a href="https://github.com/TheVoxRox/mail/blob/main/backend/OPERATIONS.md">backend/OPERATIONS.md</a>). Downloaded mail also remains on your provider's server, but local drafts, contacts and settings may not.</li>
             <li><strong>Device security</strong> — address on-disk sensitivity with a locked Windows account and full-disk encryption (BitLocker), see "What is not encrypted" above.</li>
             <li><strong><code>crypto.bin</code></strong> — without this file your credentials cannot be recovered. Do not back it up to unencrypted cloud storage.</li>
+            <li><strong>Restoring on another computer</strong> — <code>crypto.bin</code> works only under the same Windows account on the same computer. The application opens a backup restored elsewhere, or after Windows was reinstalled, only once you delete <code>crypto.bin</code> from it; you then have to sign in to your accounts again. The mail and contacts in it stay (procedure in <a href="https://github.com/TheVoxRox/mail/blob/main/backend/OPERATIONS.md">backend/OPERATIONS.md</a>).</li>
         </ul>
         <p>The software is provided "AS IS", without any warranty, to the extent permitted by the MIT License (see <a href="https://github.com/TheVoxRox/mail/blob/main/LICENSE">LICENSE</a>). VoxRox is not liable for data loss, e-mail service outages or damages arising from use of the application.</p>
 
